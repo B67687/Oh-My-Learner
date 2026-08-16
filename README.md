@@ -155,6 +155,31 @@ answer = "The increment is not atomic..."
    mix across subjects, declarative cards stay grouped by subject.
 5. `learn report` — check your streak, weekly retention, and recent activity.
 
+## Development
+
+### Local-first CI
+
+Checks run locally first; GitHub CI (push to the Dev repo's `main`) is the
+second gate:
+
+- `./scripts/local-ci.sh` — gofmt, vet, build, test, gitleaks, commitlint,
+  and an informational dependency status (all locally runnable).
+- `.pre-commit-config.yaml` — pre-commit hooks + gitleaks + gitlint.
+- `.commitlintrc.json` — Conventional Commits with the project type list.
+- `.github/workflows/ci.yml` — push-triggered build/test/vet + secrets scan.
+
+### Dependency management (T1 — quarterly, manual)
+
+This repo is tier T1 (`/.dependency-tier`): dependencies are batched
+manually each quarter — no Dependabot, no Renovate, no PR automation.
+The routine is:
+
+1. `go get -u ./...` then `go mod tidy`
+2. `./scripts/local-ci.sh` to verify nothing broke
+3. Commit the batch (e.g. `chore(deps): quarterly batch — ...`), push to Dev
+
+A full dependency status listing is available via
+`go list -m -u -m all` or the informational section of `local-ci.sh`.
 ## Research
 
 The full learning-science backing is at `docs/research/learning-science.md`.
