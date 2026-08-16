@@ -1,0 +1,31 @@
+# Git-accept: ignore everything by default; only whitelisted paths are trackable.
+# See scripts/check.sh + REVIEW.md 4.5 for the local check contract.
+
+*
+!*/
+!.gitignore
+
+# Root files
+!/*.md
+!/*.go
+!/*.mod
+!/*.sum
+!LICENSE
+
+# Directories
+!/agent/**
+!/cmd/**
+!/core/**
+!/subjects/**
+!/docs/**
+!/reviews/**
+!/.github/**
+!/scripts/**
+
+# Dotfiles
+!/.pre-commit-config.yaml
+!/.commitlintrc.json
+!/.dependency-tier
+
+# .omo/ is agent workspace — never part of the tracked tree
+/.omo/
