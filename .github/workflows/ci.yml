@@ -45,6 +45,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # gitleaks-action scans the pushed diff (BASE^..HEAD); needs full history
+          fetch-depth: 0
 
       - name: gitleaks
         uses: gitleaks/gitleaks-action@v2
