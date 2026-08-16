@@ -1,12 +1,12 @@
-# ci.yml — Go build + test + vet across the latest two stable Go versions.
-# Triggered on push/PR to main.
+# ci.yml — L1 gate, triggered on push to main (No-PR variant).
+# The Dev repo (<Project>-Dev) is the gate: pushes here run CI before
+# anything reaches the public mirror. Local L0 checks live in
+# scripts/local-ci.sh + .pre-commit-config.yaml — CI is the second gate.
 
 name: ci
 
 on:
   push:
-    branches: [main]
-  pull_request:
     branches: [main]
 
 permissions:
@@ -16,7 +16,7 @@ jobs:
   build:
     strategy:
       matrix:
-        go: ["1.22.x", "1.23.x"]
+        go: ["1.24.x", "1.25.x"]
       fail-fast: false
 
     runs-on: ubuntu-latest
@@ -38,3 +38,15 @@ jobs:
 
       - name: go vet
         run: go vet ./...
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
