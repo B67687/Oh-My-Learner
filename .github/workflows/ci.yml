@@ -36,8 +36,8 @@ jobs:
       - name: go vet
         run: go vet ./...
 
-      - name: staticcheck
-        run: staticcheck ./...
+      # staticcheck is included in golangci-lint (default linters)
+      # no separate install needed
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v6

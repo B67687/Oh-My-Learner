@@ -21,14 +21,14 @@ func TestNewDeepSeekAgent_NoKey(t *testing.T) {
 }
 
 func TestNewDeepSeekAgent_WithKey(t *testing.T) {
-	t.Setenv("OML_DEEPSEEK_KEY", "test-api-key-12345")
+	t.Setenv("OML_DEEPSEEK_KEY", "sk-test-fake-not-a-real-key")
 
 	agent, err := NewDeepSeekAgent()
 	if err != nil {
 		t.Fatalf("NewDeepSeekAgent failed: %v", err)
 	}
-	if agent.apiKey != "test-api-key-12345" {
-		t.Errorf("apiKey = %q, want 'test-api-key-12345'", agent.apiKey)
+	if agent.apiKey != "sk-test-fake-not-a-real-key" {
+		t.Errorf("apiKey = %q, want 'sk-test-fake-not-a-real-key'", agent.apiKey)
 	}
 	if agent.client == nil {
 		t.Error("expected non-nil HTTP client")
