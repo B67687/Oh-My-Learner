@@ -26,6 +26,7 @@
 !/.pre-commit-config.yaml
 !/.commitlintrc.json
 !/.dependency-tier
+!/.golangci.yml
 
 # .omo/ is agent workspace — never part of the tracked tree
 /.omo/
