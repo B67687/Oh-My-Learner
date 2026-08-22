@@ -165,12 +165,12 @@ func TestQualityToFSRSGrade(t *testing.T) {
 		quality  ReviewQuality
 		expected fsrsGrade
 	}{
-		{0, fsrsEasy},
-		{1, fsrsEasy},
-		{2, fsrsGood},
-		{3, fsrsHard},
-		{4, fsrsHard},
-		{5, fsrsAgain},
+		{0, fsrsAgain}, // blackout → again
+		{1, fsrsAgain}, // incorrect → again
+		{2, fsrsHard},  // incorrect but easy to recall → hard
+		{3, fsrsHard},  // correct with serious difficulty → hard
+		{4, fsrsGood},  // correct with hesitation → good
+		{5, fsrsEasy},  // perfect response → easy
 	}
 
 	for _, tt := range tests {
@@ -258,11 +258,11 @@ func TestDifficultyClamp(t *testing.T) {
 }
 
 func TestFSRSReviewCard_NewCardEasy(t *testing.T) {
-	// quality 0 → easy → stability should increase, interval > 0.
+	// quality 5 → easy → stability should increase, interval > 0.
 	card := DefaultCardState("fsrs1", "math")
 	sched := &FSRSScheduler{}
 
-	result := sched.ReviewCard(card, 0) // easy
+	result := sched.ReviewCard(card, 5) // easy
 
 	// Stability must be set to a positive value.
 	if result.Stability <= 0 {
@@ -280,11 +280,11 @@ func TestFSRSReviewCard_NewCardEasy(t *testing.T) {
 }
 
 func TestFSRSReviewCard_NewCardAgain(t *testing.T) {
-	// quality 5 → again → interval should be 0 (immediate re-review).
+	// quality 0 → again → interval should be 0 (immediate re-review).
 	card := DefaultCardState("fsrs2", "math")
 	sched := &FSRSScheduler{}
 
-	result := sched.ReviewCard(card, 5) // again
+	result := sched.ReviewCard(card, 0) // again
 
 	if result.IntervalDays != 0 {
 		t.Errorf("IntervalDays = %d, want 0 after again/lapse", result.IntervalDays)
@@ -295,12 +295,12 @@ func TestFSRSReviewCard_NewCardAgain(t *testing.T) {
 }
 
 func TestFSRSReviewCard_HardPenalty(t *testing.T) {
-	// quality 3 → hard; compare interval vs quality 2 → good on the same card.
+	// quality 2 → hard; compare interval vs quality 4 → good on the same card.
 	card := DefaultCardState("fsrs3", "math")
 	sched := &FSRSScheduler{}
 
-	goodResult := sched.ReviewCard(card, 2) // good
-	hardResult := sched.ReviewCard(card, 3) // hard
+	goodResult := sched.ReviewCard(card, 4) // good
+	hardResult := sched.ReviewCard(card, 2) // hard
 
 	// Hard should produce a shorter interval than good (w[15] = 0.231).
 	if hardResult.IntervalDays >= goodResult.IntervalDays {
@@ -333,7 +333,7 @@ func TestFSRSReviewCard_MaxInterval(t *testing.T) {
 }
 
 func TestFSRSReviewCard_Sequence(t *testing.T) {
-	// Run 10 "good" (quality 2) reviews and verify stability grows monotonically.
+	// Run 10 "good" (quality 4) reviews and verify stability grows monotonically.
 	card := DefaultCardState("fsrs-seq", "science")
 	sched := &FSRSScheduler{}
 
@@ -341,7 +341,7 @@ func TestFSRSReviewCard_Sequence(t *testing.T) {
 	for i := 0; i < 10; i++ {
 		// Advance the clock so each review is on-schedule.
 		card.NextReviewAt = time.Now()
-		card = sched.ReviewCard(card, 2) // good
+		card = sched.ReviewCard(card, 4) // good
 
 		if card.Stability < fsrsW[0] {
 			t.Errorf("review %d: Stability = %.4f, want >= %.4f",

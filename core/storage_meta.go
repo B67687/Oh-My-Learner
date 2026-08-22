@@ -46,13 +46,13 @@ func (s *Storage) UpdateStreak(today string) error {
 		}
 		daysDiff := now.Sub(lastDate).Hours() / 24
 
-		if daysDiff <= 1 {
+		switch {
+		case daysDiff <= 1:
 			// Consecutive day — increment streak.
 			currentStreak++
-		} else if daysDiff <= 3 {
+		case daysDiff <= 3:
 			// Missed 1-2 days — forgive (streak preserved, not incremented).
-			// Streak stays the same.
-		} else {
+		default:
 			// Missed 3+ days — streak resets to 1.
 			currentStreak = 1
 		}

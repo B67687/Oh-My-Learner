@@ -11,6 +11,76 @@ import (
 	"github.com/B67687/Oh-My-Learner/core"
 )
 
+// displayQuestion renders the question prompt based on template type.
+func displayQuestion(tmpl core.Template, rendered *core.RenderedProblem) {
+	switch tmpl.Type {
+	case core.TemplateCodeTrace:
+		fmt.Println("  What does this code output?")
+		fmt.Println("  ````")
+		for _, line := range strings.Split(rendered.Question, "\n") {
+			fmt.Printf("  %s\n", line)
+		}
+		fmt.Println("  ````")
+	case core.TemplateDebugFind:
+		fmt.Println("  What's the bug in this code?")
+		fmt.Println("  ````")
+		for _, line := range strings.Split(rendered.Question, "\n") {
+			fmt.Printf("  %s\n", line)
+		}
+		fmt.Println("  ````")
+	case core.TemplateExplainWhy:
+		fmt.Printf("  Explain why: %s\n", rendered.Question)
+	default:
+		fmt.Printf("  Q: %s\n", rendered.Question)
+	}
+}
+
+// displayAnswer reveals the answer based on template type.
+func displayAnswer(tmpl core.Template, rendered *core.RenderedProblem) {
+	switch tmpl.Type {
+	case core.TemplateCodeTrace:
+		fmt.Println("  Output:")
+		fmt.Println("  ````")
+		for _, line := range strings.Split(rendered.Answer, "\n") {
+			fmt.Printf("  %s\n", line)
+		}
+		fmt.Println("  ````")
+	default:
+		fmt.Printf("  A: %s\n", rendered.Answer)
+	}
+}
+
+// promptQualityRating loops until the user enters a valid quality rating (0-5).
+func promptQualityRating() (core.ReviewQuality, error) {
+	for {
+		fmt.Print("  Quality (0-5): ")
+		input, err := readLine()
+		if err != nil {
+			return 0, fmt.Errorf("read error: %w", err)
+		}
+		input = strings.TrimSpace(input)
+		n, err := strconv.Atoi(input)
+		if err != nil || n < 0 || n > 5 {
+			fmt.Println("  Please enter a number between 0 and 5.")
+			continue
+		}
+		return core.ReviewQuality(n), nil
+	}
+}
+
+// showNextReview displays when the card will next be reviewed.
+func showNextReview(nextReviewAt time.Time) {
+	daysUntil := time.Until(nextReviewAt).Hours() / 24
+	switch {
+	case daysUntil < 1:
+		fmt.Println("  Next review: tomorrow")
+	case daysUntil < 2:
+		fmt.Println("  Next review: in 1 day")
+	default:
+		fmt.Printf("  Next review: in %d days\n", int(math.Ceil(daysUntil)))
+	}
+}
+
 // runReviewSession iterates through sessionCards, rendering templates,
 // displaying questions, collecting quality ratings, applying SM-2, and
 // persisting card state. Returns the number of reviewed and recalled cards.
@@ -42,45 +112,14 @@ func runReviewSession(sessionCards []cardWithType, store *core.Storage) (totalRe
 
 		fmt.Printf("\n  %d/%d -- %s %s [%s] --\n", i+1, len(sessionCards), c.SubjectID, ktBadge, typeLabel)
 
-		// ── Display question ────────────────────────────────────────────
-		switch tmpl.Type {
-		case core.TemplateCodeTrace:
-			fmt.Println("  What does this code output?")
-			fmt.Println("  ```")
-			for _, line := range strings.Split(rendered.Question, "\n") {
-				fmt.Printf("  %s\n", line)
-			}
-			fmt.Println("  ```")
-		case core.TemplateDebugFind:
-			fmt.Println("  What's the bug in this code?")
-			fmt.Println("  ```")
-			for _, line := range strings.Split(rendered.Question, "\n") {
-				fmt.Printf("  %s\n", line)
-			}
-			fmt.Println("  ```")
-		case core.TemplateExplainWhy:
-			fmt.Printf("  Explain why: %s\n", rendered.Question)
-		default:
-			fmt.Printf("  Q: %s\n", rendered.Question)
-		}
+		displayQuestion(tmpl, rendered)
 
-		// ── Reveal answer ───────────────────────────────────────────────
 		fmt.Print("  [press Enter to reveal answer]")
 		if _, err := readLine(); err != nil {
 			return totalRecalled, totalReviewed, fmt.Errorf("read error: %w", err)
 		}
 
-		switch tmpl.Type {
-		case core.TemplateCodeTrace:
-			fmt.Println("  Output:")
-			fmt.Println("  ```")
-			for _, line := range strings.Split(rendered.Answer, "\n") {
-				fmt.Printf("  %s\n", line)
-			}
-			fmt.Println("  ```")
-		default:
-			fmt.Printf("  A: %s\n", rendered.Answer)
-		}
+		displayAnswer(tmpl, rendered)
 
 		var selfExplain string
 		if reviewMode != "speed" {
@@ -91,22 +130,9 @@ func runReviewSession(sessionCards []cardWithType, store *core.Storage) (totalRe
 			}
 		}
 
-		// ── Quality rating ──────────────────────────────────────────────
-		var quality core.ReviewQuality
-		for {
-			fmt.Print("  Quality (0-5): ")
-			input, err := readLine()
-			if err != nil {
-				return totalRecalled, totalReviewed, fmt.Errorf("read error: %w", err)
-			}
-			input = strings.TrimSpace(input)
-			n, err := strconv.Atoi(input)
-			if err != nil || n < 0 || n > 5 {
-				fmt.Println("  Please enter a number between 0 and 5.")
-				continue
-			}
-			quality = core.ReviewQuality(n)
-			break
+		quality, err := promptQualityRating()
+		if err != nil {
+			return totalRecalled, totalReviewed, err
 		}
 
 		// ── Apply SM-2 and persist ──────────────────────────────────────
@@ -123,15 +149,7 @@ func runReviewSession(sessionCards []cardWithType, store *core.Storage) (totalRe
 			totalRecalled++
 		}
 
-		daysUntil := time.Until(updated.NextReviewAt).Hours() / 24
-		switch {
-		case daysUntil < 1:
-			fmt.Println("  Next review: tomorrow")
-		case daysUntil < 2:
-			fmt.Println("  Next review: in 1 day")
-		default:
-			fmt.Printf("  Next review: in %d days\n", int(math.Ceil(daysUntil)))
-		}
+		showNextReview(updated.NextReviewAt)
 	}
 
 	return

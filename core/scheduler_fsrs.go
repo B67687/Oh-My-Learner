@@ -37,9 +37,6 @@ var fsrsW = []float64{
 }
 
 const (
-	// fsrsRequestedRetention is the target retrieval probability for scheduling.
-	fsrsRequestedRetention = 0.9
-
 	// fsrsMaxInterval caps the scheduling interval in days.
 	fsrsMaxInterval = 365
 )
@@ -58,20 +55,30 @@ const (
 
 // qualityToFSRSGrade converts an SM-2 ReviewQuality (0–5) to an FSRS grade.
 //
+// SM-2 quality scale:
+//
+//	0 = complete blackout (forgot entirely)
+//	1 = incorrect, but remembered after seeing answer
+//	2 = incorrect, but answer seemed easy to recall
+//	3 = correct with serious difficulty
+//	4 = correct with some hesitation
+//	5 = perfect response
+//
 // Mapping:
-//   - quality 5   → again (forgotten)
-//   - quality 3–4 → hard
-//   - quality 2   → good
-//   - quality 0–1 → easy
+//
+//	quality 0–1 → again (forgot)
+//	quality 2–3 → hard (recalled with difficulty)
+//	quality 4   → good (recalled normally)
+//	quality 5   → easy (recalled effortlessly)
 func qualityToFSRSGrade(q ReviewQuality) fsrsGrade {
 	switch {
-	case q == 5:
+	case q <= 1:
 		return fsrsAgain
-	case q == 3 || q == 4:
+	case q == 2 || q == 3:
 		return fsrsHard
-	case q == 2:
+	case q == 4:
 		return fsrsGood
-	default: // 0, 1
+	default: // 5
 		return fsrsEasy
 	}
 }

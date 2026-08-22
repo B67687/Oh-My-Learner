@@ -5,7 +5,7 @@
 
 ## One Sentence
 
-A CLI that generates practice problems from templates and schedules them with spaced repetition + interleaving. Subject-agnostic. No hand-written cards.
+A CLI that generates practice problems from templates (or AI-synthesized cards) and schedules them with spaced repetition + interleaving. Subject-agnostic. No hand-written cards.
 
 ## Why This Exists
 
@@ -24,7 +24,7 @@ Learning science (Dunlosky et al., 2013) shows only two study techniques have hi
 | Interface | **CLI first**. TUI comes only after CLI is solid (`bubbletea` consumes `core` package, no rewrite) |
 | Scheduler | **SM-2** — proven algorithm, ~80 lines of math, no external dep needed |
 | Interleaving | **Main feature** — sessions actively mix subjects and problem types per Bjork (1992), Rohrer (2012) |
-| Problem generation | Template-based with `text/template` + pre-process — never hand-write a card |
+| Problem generation | Template-based with `text/template` + pre-process, OR AI-synthesized via DeepSeek — never hand-write a card |
 | Storage | Local SQLite (`modernc.org/sqlite` — pure Go, no CGO). Full offline. |
 | Subjects | Pluggable template packs (TOML) — local files |
 | Gamification | Streaks only (loss aversion — "don't break the chain"). No points, no badges, no leaderboards |
@@ -40,13 +40,14 @@ Learning science (Dunlosky et al., 2013) shows only two study techniques have hi
 - ❌ No cloud sync or accounts
 - ❌ No mobile app
 - ❌ No WASM/plugin system — subjects are static template packs
-- ❌ No AI/LLM generation — templates are deterministic
+- ✅ AI/LLM card generation — on-demand synthesis via DeepSeek for any topic |
 - ❌ No points, badges, leaderboards, or competitive features
 
 ### Architecture
 
 Oh-My-Learner/
 ├── core/        # Library: scheduler, templater, storage
+├── agent/       # AI card generation via DeepSeek
 ├── cmd/         # Binary: `Oh-My-Learner` command (cobra)
 ├── main.go      # Entry point
 └── subjects/    # Template packs per subject
@@ -58,7 +59,7 @@ Oh-My-Learner/
 
 | Component | Choice | Rationale |
 |---|---|---|
-| Language | **Go 1.24+** | Faster iteration, better agent debugging, pure Go libs (no CGO) |
+| Language | **Go 1.25** | Faster iteration, better agent debugging, pure Go libs (no CGO) |
 | Scheduler | **SM-2 (own impl)** | Proven algorithm, ~80 lines of math, no external dep |
 | Database | `modernc.org/sqlite` | Pure Go SQLite, no CGO, cross-compile friendly |
 | CLI | `spf13/cobra` | Industry standard for subcommands, active 2026 |

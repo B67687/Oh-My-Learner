@@ -21,7 +21,7 @@ run() {
 run gofmt -l .
 run go vet ./...
 run go build ./...
-run go test ./... -count=1 -timeout=60s
+run go test -race ./... -count=1 -timeout=60s
 
 # Secrets scan (matches CI secrets_scan step)
 if command -v gitleaks >/dev/null 2>&1; then

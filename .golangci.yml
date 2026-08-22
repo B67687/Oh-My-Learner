@@ -1,0 +1,75 @@
+version: "2"
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  default: standard
+  enable:
+    - errcheck
+    - gosec
+    - gocritic
+    - ineffassign
+    - misspell
+
+  settings:
+    errcheck:
+      check-type-assertions: true
+      check-blank: false
+      exclude-functions:
+        - (*os.File).Close
+        - (*sql.Rows).Close
+        - (*sql.Tx).Rollback
+        - (*bufio.Writer).Flush
+        - (io.ReadCloser).Close
+        - fmt.Fprintln
+        - fmt.Fprintf
+        - fmt.Fprint
+        - (*github.com/B67687/Oh-My-Learner/core.Storage).Close
+        - (*database/sql.Rows).Close
+        - (*database/sql.Tx).Rollback
+
+    gosec:
+      excludes:
+        - G104
+        - G301
+        - G304
+        - G306
+        - G404
+        - G703
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+      disabled-tags:
+        - performance
+        - style
+        - experimental
+
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+        - shadow
+
+  exclusions:
+    rules:
+      # Test files can be more relaxed
+      - path: _test\.go
+        linters:
+          - gosec
+          - errcheck
+          - gocritic
+      # Config dirs are not Go code
+      - path: "\\.omo/"
+        linters:
+          - all
+      # CLI tool pattern: defer Close() and defer Rollback() return values are rarely actionable
+      - text: "is not checked"
+        linters:
+          - errcheck
+
+formatters:
+  enable:
+    - gofmt
