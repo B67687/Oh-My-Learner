@@ -250,3 +250,20 @@ Indexes: `cards(subject_id)`, `cards(next_review_at)`, `reviews(card_id)`, `subj
   locking issues from concurrent writes.
 - **Build gates**: `go build ./...`, `go test ./... -count=1`, `go vet ./...`
   all pass with no CGO required.
+
+---
+
+## 12. Feature Traceability (F-###)
+
+| Feature | F-### | Module(s) | Key Types |
+|---|---|---|---|
+| FSRS Scheduler | F-001 | `core/scheduler.go`, `core/scheduler_fsrs.go` | `Scheduler`, `FSRSScheduler`, `CardState` |
+| Subject TOML Packs | F-002 | `core/storage_subjects.go`, `core/templater.go` | `SubjectPack`, `Template` |
+| SQLite Storage | F-003 | `core/storage.go`, `core/storage_cards.go`, `core/storage_meta.go` | `Storage`, `Card` |
+| Cobra CLI | F-004 | `cmd/` (10 files) | root, add, review, explore, report, hook, map, status, config |
+| Interactive Review | F-005 | `cmd/review.go`, `cmd/review_loop.go` | review session loop |
+| Template Generation | F-006 | `core/templater.go` | `RenderTemplate` |
+| Knowledge Types | F-007 | `core/storage_subjects.go`, `cmd/helpers.go` | `KnowledgeType` constants |
+| AI Card Generation | F-008 | `agent/agent.go` | `DeepSeekAgent`, `parseCardsResponse` |
+
+> See `docs/FEATURES.md` for full behavior contracts and test anchoring.

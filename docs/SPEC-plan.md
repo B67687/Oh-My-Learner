@@ -1,3 +1,5 @@
+> **DEPRECATED:** This file was moved from root to `docs/` on 2026-08-29. It is a historical planning artifact. The canonical scope document is `SPECIFICATION.md` (root). The living feature inventory is `docs/FEATURES.md`.
+
 # SPECIFICATION.md — The Plan IS the Spec (oh-my-learner)
 
 ---
